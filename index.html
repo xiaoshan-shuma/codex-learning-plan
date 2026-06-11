@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3 个月 Codex 学习计划 · 零基础友好版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f5f7fa;
+  color: #1a1a2e;
+  padding: 2rem 1.5rem;
+  min-height: 100vh;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  padding: 2.5rem 2rem;
+}
+.header { margin-bottom: 2.5rem; }
+.header h1 {
+  font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.header h1 .badge {
+  font-size: 0.75rem; font-weight: 600; background: #fef3c7; color: #d97706;
+  padding: 0.2rem 0.7rem; border-radius: 999px; margin-left: 0.5rem;
+}
+.header .sub { color: #6b7280; font-size: 0.9rem; margin-top: 0.3rem; line-height: 1.5; }
+.legend {
+  display: flex; flex-wrap: wrap; gap: 1.2rem; margin-bottom: 2rem;
+  padding: 1rem 1.2rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e9edf2;
+}
+.legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: #374151; }
+.legend-swatch { width: 18px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+.gantt { position: relative; overflow-x: auto; padding-bottom: 0.5rem; }
+.gantt-inner { min-width: 820px; }
+.months { display: grid; grid-template-columns: 190px repeat(13, 1fr); margin-bottom: 0.25rem; }
+.month-cell { font-size: 0.8rem; font-weight: 600; color: #6b7280; padding: 0.4rem 0.2rem 0.4rem 0.5rem; letter-spacing: 0.02em; }
+.month-cell:first-child { color: transparent; }
+.weeks { display: grid; grid-template-columns: 190px repeat(13, 1fr); margin-bottom: 1rem; border-bottom: 1px solid #e9edf2; padding-bottom: 0.3rem; }
+.week-label { font-size: 0.7rem; font-weight: 500; color: #9ca3af; text-align: center; padding: 0.15rem 0; }
+.week-label:first-child { text-align: left; color: transparent; }
+.phase-label-row { display: grid; grid-template-columns: 190px repeat(13, 1fr); margin-bottom: 0.2rem; }
+.phase-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.4rem 0.5rem; border-radius: 6px; }
+.phase-label.m1 { background: #ede9fe; color: #6d28d9; }
+.phase-label.m2 { background: #dbeafe; color: #2563eb; }
+.phase-label.m3 { background: #d1fae5; color: #059669; }
+.gantt-row { display: grid; grid-template-columns: 190px repeat(13, 1fr); margin-bottom: 1px; min-height: 38px; }
+.gantt-row:hover { background: #f8fafc; border-radius: 8px; }
+.task-label {
+  font-size: 0.82rem; font-weight: 500; padding: 0.45rem 0.5rem 0.45rem 0.8rem;
+  display: flex; align-items: center; gap: 0.4rem; color: #1f2937;
+}
+.task-label .icon { font-size: 0.95rem; }
+.bar-cell { position: relative; padding: 0 1px; }
+.bar {
+  height: 24px; border-radius: 6px; display: flex; align-items: center; padding-left: 8px;
+  font-size: 0.68rem; font-weight: 500; color: rgba(255,255,255,0.95);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s; position: relative;
+}
+.bar:hover { transform: scaleY(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 2; }
+.bar.p1 { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+.bar.p1-light { background: linear-gradient(135deg, #a78bfa, #c4b5fd); }
+.bar.p2 { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+.bar.p2-light { background: linear-gradient(135deg, #60a5fa, #93c5fd); }
+.bar.p3 { background: linear-gradient(135deg, #059669, #34d399); }
+.bar.p3-light { background: linear-gradient(135deg, #34d399, #6ee7b7); }
+.bar.buffer { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.milestone {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 3; cursor: pointer;
+  transition: transform 0.15s;
+}
+.milestone:hover { transform: translate(-50%, -50%) scale(1.4); }
+.milestone.m1 { background: #7c3aed; }
+.milestone.m2 { background: #2563eb; }
+.milestone.m3 { background: #059669; }
+.tooltip {
+  position: fixed; background: #1a1a2e; color: #fff; font-size: 0.78rem; line-height: 1.5;
+  padding: 0.8rem 1rem; border-radius: 10px; max-width: 320px; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s; z-index: 1000; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+.tooltip.visible { opacity: 1; }
+.tooltip .tt-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem; }
+.tooltip .tt-desc { color: #cbd5e1; }
+.tooltip .tt-week { font-size: 0.7rem; color: #94a3b8; margin-top: 0.3rem; }
+.footer {
+  margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #e9edf2;
+  display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+}
+.footer .summary { font-size: 0.82rem; color: #6b7280; line-height: 1.7; }
+.footer .summary strong { color: #1f2937; }
+.footer .emoji-row { font-size: 1.3rem; }
+.tips {
+  margin-top: 1.5rem; padding: 1.2rem 1.5rem; background: #fffbeb;
+  border: 1px solid #fde68a; border-radius: 12px;
+}
+.tips h3 { font-size: 0.85rem; font-weight: 600; color: #92400e; margin-bottom: 0.5rem; }
+.tips p { font-size: 0.8rem; color: #78350f; line-height: 1.7; }
+.tips .highlight { background: #fef3c7; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 600; }
+@media (max-width: 700px) {
+  body { padding: 1rem 0.75rem; }
+  .container { padding: 1.5rem 1rem; border-radius: 14px; }
+  .header h1 { font-size: 1.3rem; }
+  .task-label { font-size: 0.72rem; padding: 0.35rem 0.3rem 0.35rem 0.5rem; }
+  .bar { font-size: 0.6rem; height: 20px; }
+  .gantt-inner { min-width: 700px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>⚡ 3 个月 Codex 学习路线图 <span class="badge">零基础友好版</span></h1>
+    <div class="sub">13 周 · 三步成为 Codex 高手 · 每天 30 分钟起步 · 两次巩固周慢慢消化</div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-swatch" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)"></span> 从零开始用 Codex</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:linear-gradient(135deg,#2563eb,#60a5fa)"></span> 用好 Codex 做项目</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:linear-gradient(135deg,#059669,#34d399)"></span> 拓展 &amp; 自己造工具</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"></span> 巩固周 · 复习 + 小项目</div>
+    <div class="legend-item"><span class="legend-swatch" style="width:12px;height:12px;border-radius:50%;background:#7c3aed;"></span> 里程碑</div>
+  </div>
+
+  <div class="gantt">
+    <div class="gantt-inner" id="ganttInner">
+      <div class="months">
+        <div class="month-cell"></div>
+        <div class="month-cell" style="grid-column:span 5;">第 1 月 · 从零开始</div>
+        <div class="month-cell" style="grid-column:span 4;">第 2 月 · 做出作品</div>
+        <div class="month-cell" style="grid-column:span 4;">第 3 月 · 进阶高手</div>
+      </div>
+      <div class="weeks">
+        <div class="week-label">任务</div>
+        <div class="week-label">W1</div>
+        <div class="week-label">W2</div>
+        <div class="week-label">W3</div>
+        <div class="week-label">W4</div>
+        <div class="week-label">W5</div>
+        <div class="week-label">W6</div>
+        <div class="week-label">W7</div>
+        <div class="week-label">W8</div>
+        <div class="week-label">W9</div>
+        <div class="week-label">W10</div>
+        <div class="week-label">W11</div>
+        <div class="week-label">W12</div>
+        <div class="week-label">W13</div>
+      </div>
+
+      <div class="phase-label-row"><div class="phase-label m1">🟣 从零开始用 Codex</div></div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">👋</span> 认识 Codex</div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p1" data-title="认识 Codex" data-desc="打开 Codex、了解界面布局、新建第一个对话、发送第一条消息。就这些，别想太多。" data-week="第 1-2 周">打开 / 聊天 / 界面</div></div>
+        <div class="bar-cell" style="grid-column:span 11;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">💬</span> 学会对话</div>
+        <div class="bar-cell" style="grid-column:span 1;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p1" data-title="学会对话" data-desc="怎么说出自己想要什么、如何分步骤提问、看不懂回答时怎么办。多聊多试！" data-week="第 2-3 周">学提问 / 给反馈</div></div>
+        <div class="bar-cell" style="grid-column:span 10;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">📁</span> 文件与项目</div>
+        <div class="bar-cell" style="grid-column:span 2;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p1" data-title="文件与项目管理" data-desc="理解工作区、新建/保存文件、文件夹结构、打开已有项目。学会管理你的代码。" data-week="第 3-4 周">文件夹 / 文件操作</div></div>
+        <div class="bar-cell" style="grid-column:span 9;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🤖</span> 让 Codex 帮你写代码</div>
+        <div class="bar-cell" style="grid-column:span 3;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p1" data-title="让 Codex 写代码" data-desc="请求一个 Python 脚本、让 Codex 修改代码、理解它的输出。第一次感受 AI 编程的威力。" data-week="第 4-5 周">请求写脚本 / 改代码</div></div>
+        <div class="bar-cell" style="grid-column:span 8;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🛠️</span> 基本工具使用</div>
+        <div class="bar-cell" style="grid-column:span 4;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p1-light" data-title="基本工具" data-desc="运行命令、查看终端输出、修改文件。理解 exec_command 和 apply_patch 是最常用的两个工具。" data-week="第 5-6 周">命令 / 终端 / 改文件</div></div>
+        <div class="bar-cell" style="grid-column:span 7;"></div>
+      </div>
+
+      <div class="gantt-row" style="min-height:24px;">
+        <div class="task-label" style="font-size:0.72rem;color:#7c3aed;font-weight:600;">⭐ 里程碑 1</div>
+        <div class="bar-cell" style="grid-column:span 6;"></div>
+        <div class="bar-cell"><div class="milestone m1" style="left:50%;" data-title="✅ 会用 Codex 了" data-desc="能新建对话、管理文件、让 Codex 写改代码、运行命令。你已经是个 Codex 初级用户了！"></div></div>
+        <div class="bar-cell" style="grid-column:span 7;"></div>
+      </div>
+
+      <div class="phase-label-row" style="margin-top:0.8rem;"><div class="phase-label m2">🔵 用好 Codex 做项目</div></div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🎨</span> 让 Codex 搭网页</div>
+        <div class="bar-cell" style="grid-column:span 6;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p2" data-title="搭网页" data-desc="让 Codex 从零搭建一个网页：HTML + CSS + 交互。看着页面一点点变好看，超有成就感。" data-week="第 6-7 周">HTML + CSS + 交互</div></div>
+        <div class="bar-cell" style="grid-column:span 5;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🌐</span> 使用浏览器检查结果</div>
+        <div class="bar-cell" style="grid-column:span 7;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p2" data-title="浏览器检查" data-desc="在 Codex 中打开浏览器、看页面效果、截图验证、刷新查看修改结果。" data-week="第 7-8 周">打开浏览器 / 看效果</div></div>
+        <div class="bar-cell" style="grid-column:span 4;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🔄</span> 📌 巩固周 · 做出第一个作品</div>
+        <div class="bar-cell" style="grid-column:span 8;"></div>
+        <div class="bar-cell" style="grid-column:span 1;"><div class="bar buffer" data-title="📌 巩固周" data-desc="别赶进度！用学过的所有知识，让 Codex 帮你做一个简单的个人主页或小工具。慢就是快。" data-week="第 8 周">🧘 巩固周</div></div>
+        <div class="bar-cell" style="grid-column:span 4;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🧪</span> 测试与迭代</div>
+        <div class="bar-cell" style="grid-column:span 9;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p2" data-title="测试与迭代" data-desc="如何让 Codex 帮你检查代码错误、修改 bug、优化已有项目。学会 '再来一次' 的循环。" data-week="第 9-10 周">改 bug / 优化项目</div></div>
+        <div class="bar-cell" style="grid-column:span 2;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">📜</span> Skills 是什么？</div>
+        <div class="bar-cell" style="grid-column:span 10;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p2" data-title="Skills 入门" data-desc="理解 Skill 概念、试试现成 Skill（imagegen 画图）、让 Codex 按照 Skill 指令工作。" data-week="第 10-11 周">了解 Skill / 试用</div></div>
+        <div class="bar-cell" style="grid-column:span 1;"></div>
+      </div>
+
+      <div class="gantt-row" style="min-height:24px;">
+        <div class="task-label" style="font-size:0.72rem;color:#2563eb;font-weight:600;">⭐ 里程碑 2</div>
+        <div class="bar-cell" style="grid-column:span 12;"></div>
+        <div class="bar-cell"><div class="milestone m2" style="left:50%;" data-title="✅ 能用 Codex 做项目了" data-desc="能独立用 Codex 搭建网页、检查效果、迭代优化。了解 Skill 是什么。已经是熟练用户了！"></div></div>
+        <div class="bar-cell" style="grid-column:span 1;"></div>
+      </div>
+
+      <div class="phase-label-row" style="margin-top:0.8rem;"><div class="phase-label m3">🟢 拓展 &amp; 自己造工具</div></div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">⚙️</span> 自动化你的工作流</div>
+        <div class="bar-cell" style="grid-column:span 12;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p3" data-title="自动化基础" data-desc="设置 automations 自动执行任务、reminders 定时提醒、monitors 监控文件变化。让 Codex 自动干活。" data-week="第 11-12 周">自动化 / 提醒 / 监控</div></div>
+        <div class="bar-cell" style="grid-column:span 0;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🔌</span> 插件 (Plugin) 是什么？</div>
+        <div class="bar-cell" style="grid-column:span 13;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p3" data-title="Plugin 概念" data-desc="理解 Plugin 能做什么、看别人写的插件、尝试安装一个现成插件感受扩展能力。" data-week="第 12-13 周">理解 Plugin / 试装</div></div>
+        <div class="bar-cell" style="grid-column:span 0;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🏗️</span> 创造你的第一个小工具</div>
+        <div class="bar-cell" style="grid-column:span 14;"></div>
+        <div class="bar-cell" style="grid-column:span 2;"><div class="bar p3" data-title="创造第一个小工具" data-desc="写一个简单的自定义 Skill 或 Plugin：比如一个日报生成器、代码格式化工具。发布到你的个人 marketplace。" data-week="第 13-14 周">写 Skill / Plugin</div></div>
+        <div class="bar-cell" style="grid-column:span 0;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🏆</span> 收尾项目 · 你自己的 Codex 工作台</div>
+        <div class="bar-cell" style="grid-column:span 15;"></div>
+        <div class="bar-cell" style="grid-column:span 3;"><div class="bar p3" data-title="收尾项目" data-desc="把你学到的整合起来：自动化 + 自定义 Skill + 常用模板，打造属于你的 Codex 工作台。" data-week="第 14-16 周">打造专属工作台</div></div>
+        <div class="bar-cell" style="grid-column:span 0;"></div>
+      </div>
+
+      <div class="gantt-row">
+        <div class="task-label"><span class="icon">🔄</span> 📌 巩固周 · 总结收尾</div>
+        <div class="bar-cell" style="grid-column:span 17;"></div>
+        <div class="bar-cell" style="grid-column:span 1;"><div class="bar buffer" data-title="📌 巩固收尾" data-desc="完善工作台、整理学习笔记、列出还想学什么。回顾 3 个月的成长，你已经不是小白的！" data-week="第 16 周">🧘 巩固收尾</div></div>
+        <div class="bar-cell" style="grid-column:span 0;"></div>
+      </div>
+
+      <div class="gantt-row" style="min-height:24px;">
+        <div class="task-label" style="font-size:0.72rem;color:#059669;font-weight:600;">🏁 里程碑 3</div>
+        <div class="bar-cell" style="grid-column:span 18;"></div>
+        <div class="bar-cell"><div class="milestone m3" style="left:50%;" data-title="🎉 你做到了！" data-desc="从完全不会到能自己写工具、自动化工作流。你已经是一个 Codex 高阶用户了！"></div></div>
+        <div class="bar-cell" style="grid-column:span 0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tips">
+    <h3>💡 给 Codex 新手的特别建议</h3>
+    <p>
+      <span class="highlight">不要怕犯错</span> — Codex 就是用来试的，说错话、写错代码都没关系<br>
+      <span class="highlight">先聊天，再学工具</span> — 第一个月只需要会聊天和看回复就够了<br>
+      <span class="highlight">每天 30 分钟就够</span> — 比周末学半天效果好，形成肌肉记忆<br>
+      <span class="highlight">不懂就问 Codex</span> — 遇到不会的直接问 Codex 本身，它就是你最好的老师<br>
+      <span class="highlight">终极目标</span> — 不是背功能，而是让 Codex 成为你的"第二大脑"
+    </p>
+  </div>
+
+  <div class="footer">
+    <div class="summary">
+      <strong>📅 周期：</strong> 13 周 &nbsp;·&nbsp;
+      <strong>💪 每日：</strong> 30 分钟起 &nbsp;·&nbsp;
+      <strong>🧘 巩固周：</strong> 2 次 &nbsp;·&nbsp;
+      <strong>🏗️ 项目：</strong> 2 个（个人主页 + Codex 工作台）&nbsp;·&nbsp;
+      <strong>🎯 目标：</strong> 从零到能自己写 Codex 工具
+    </div>
+    <div class="emoji-row">👋 💬 📁 🎨 🛠️ 📜 ⚙️ 🔌 🏆</div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<script>
+const tooltip = document.getElementById('tooltip');
+document.querySelectorAll('.bar, .milestone').forEach(el => {
+  el.addEventListener('mouseenter', (e) => {
+    const title = el.dataset.title || '';
+    const desc = el.dataset.desc || '';
+    const week = el.dataset.week || '';
+    tooltip.innerHTML = `<div class="tt-title">${title}</div><div class="tt-desc">${desc}</div>${week ? `<div class="tt-week">📆 ${week}</div>` : ''}`;
+    tooltip.classList.add('visible');
+  });
+  el.addEventListener('mousemove', (e) => {
+    const x = e.clientX + 14; const y = e.clientY + 14;
+    const w = tooltip.offsetWidth; const h = tooltip.offsetHeight;
+    tooltip.style.left = Math.min(x, window.innerWidth - w - 10) + 'px';
+    tooltip.style.top = Math.min(y, window.innerHeight - h - 10) + 'px';
+  });
+  el.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+});
+</script>
+</body>
+</html>
